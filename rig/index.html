@@ -42,6 +42,7 @@ nav .gap{flex:1}
   <button role="tab" data-tab="cut" aria-selected="false">cut</button>
   <button role="tab" data-tab="mangle" aria-selected="false">mangle</button>
   <button role="tab" data-tab="chip" aria-selected="false">chip</button>
+  <button role="tab" data-tab="grid" aria-selected="false">grid</button>
   <span class="gap"></span>
   <button id="rec" aria-pressed="false">rec</button>
   <button id="shelfbtn" aria-expanded="false">shelf 0</button>
@@ -61,8 +62,8 @@ nav .gap{flex:1}
    and keeps every clip that passes through on one shelf. */
 /* /rig/?next loads the preview copies of shellac and ximeremix, to try them together before they go live */
 const NX=new URLSearchParams(location.search).has('next');
-const TABS={find:NX?'/shellac-next/':'/shellac/',cut:'/clipper/',mangle:NX?'/ximeremix-next/':'/ximeremix/',chip:'/chip/'};
-const PATHS=[['/shellac-next/','find'],['/shellac/','find'],['/clipper/','cut'],['/ximeremix-next/','mangle'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','chip']];
+const TABS={find:NX?'/shellac-next/':'/shellac/',cut:'/clipper/',mangle:NX?'/ximeremix-next/':'/ximeremix/',chip:'/chip/',grid:'/grid/'};
+const PATHS=[['/shellac-next/','find'],['/shellac/','find'],['/clipper/','cut'],['/ximeremix-next/','mangle'],['/ximeremix/','mangle'],['/remix/','mangle'],['/take/','mangle'],['/chip/','chip'],['/grid/','grid']];
 const $=id=>document.getElementById(id);
 const note=t=>{$('note').textContent=t||'';clearTimeout(note.t);if(t)note.t=setTimeout(()=>{$('note').textContent=''},6000)};
 const frames={};let cur=null;
@@ -73,7 +74,7 @@ function frame(tab,src){
   let f=frames[tab];
   if(!f){
     f=document.createElement('iframe');f.title=tab;
-    f.allow='display-capture; autoplay; screen-wake-lock; fullscreen; clipboard-write';
+    f.allow='microphone; display-capture; autoplay; screen-wake-lock; fullscreen; clipboard-write';
     f.addEventListener('load',()=>catchHandoffs(f));
     $('stage').insertBefore(f,$('shelf'));frames[tab]=f;
     f.src=src||TABS[tab];
@@ -149,6 +150,7 @@ async function drawShelf(){
     row.append(nm,
       b('cut',async()=>{const k=newKey();await dbPut('clipper','clips',k,{wav:v.wav,name:v.name,a:0,b:v.dur||0});openShelf(false);show('cut','/clipper/?clip='+k)}),
       b('mangle',async()=>{const k=newKey();await dbPut('ximeremix','clips',k,{wav:v.wav,name:v.name});openShelf(false);show('mangle','/ximeremix/?clip='+k)}),
+      b('grid',async()=>{const k=newKey();await dbPut('grid','clips',k,{wav:v.wav,name:v.name});openShelf(false);show('grid','/grid/?clip='+k)}),
       b('save',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(v.wav);a.download=(v.name||'clip')+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}),
       del);
     box.appendChild(row);
