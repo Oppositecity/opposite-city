@@ -17,6 +17,12 @@
 <meta name="theme-color" content="#14171a">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(button){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#e8eaec!important;color:#14171a!important}
+</style>
 </head>
 <body>
 
