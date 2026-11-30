@@ -42,6 +42,16 @@ button:focus-visible,.tk:focus-visible{outline:2px solid #fff;outline-offset:2px
 a{color:#fff}
 .essence{color:var(--essence)}.feeling{color:var(--feeling)}.body{color:var(--body)}.substance{color:var(--substance)}.life{color:var(--life)}.moral{color:var(--moral)}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.row>button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.row>button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(.row>button)::before,:is(.row>button)::after{content:none!important}
+#fams>button{border:1px solid currentColor!important;padding:.3em .65em!important}
+#fams>button.on{background:currentColor!important;-webkit-text-fill-color:#000}
+#fams>button::before,#fams>button::after{content:none!important}
+</style>
 </head>
 <body>
 <main>

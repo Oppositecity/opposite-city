@@ -104,6 +104,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .foot{margin-top:5rem;font-size:.78rem;color:var(--dim);letter-spacing:.1em}
 @media (prefers-reduced-motion:reduce){#reading span{transition:none}}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.presets>button,.doms>button,.controls>button,#cast,#more,#dicttoggle){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.presets>button,.doms>button,.controls>button,#cast,#more,#dicttoggle):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#07070b!important}
+</style>
 </head>
 <body>
 

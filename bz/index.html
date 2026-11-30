@@ -59,6 +59,12 @@
   body.min #restore{display:flex;gap:20px;flex:0 0 auto;font-size:11px;letter-spacing:.12em;
     padding:9px 18px calc(9px + env(safe-area-inset-bottom))}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.ctl){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.ctl):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+</style>
 </head>
 <body>
 

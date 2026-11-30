@@ -76,6 +76,12 @@
   footer { margin-top: 3.5rem; color: var(--soft); }
   a { color: var(--fg); text-underline-offset: .2em; }
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(#forget){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(#forget):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+</style>
 </head>
 <body>
 <main>

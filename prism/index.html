@@ -65,6 +65,13 @@ button:not(.on){padding-left:.6em;padding-right:.6em}
 #about{margin-top:60px}
 a{color:#fff}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(button)::before,:is(button)::after{content:none!important}
+</style>
 </head>
 <body>
 <main>

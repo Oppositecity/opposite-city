@@ -155,6 +155,11 @@ When `surfaces.json` changes, three other things must change with it:
 - Flat digital surfaces are fine, including Win95-style system chrome. No
   faux-physical textures.
 - Text inputs get a visible box.
+- Controls are boxes (owner, 2026-11-30). Every button is a thin box in its
+  text colour; the one that is on fills (white with black text on a dark
+  ground). No `[brackets]` for on. Words you tap inside a reading (a list of
+  results, words in a sentence, years, signs on a wheel) stay unboxed. Each
+  page carries this in a `<style id="controls-box">` block before `</head>`.
 - Links are always clickable.
 - No oxblood, cream or amber palette by default. Vary the palette per piece.
 
