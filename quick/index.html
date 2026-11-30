@@ -57,6 +57,12 @@ h2{font-size:12.5px;font-weight:400;margin:18px 0 6px}
 #list button.on{color:var(--born);font-weight:700}
 #list button.b{color:var(--born)}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(button){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(button):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+</style>
 </head>
 <body>
 
