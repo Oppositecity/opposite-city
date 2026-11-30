@@ -164,6 +164,12 @@
     #transport{grid-column:1/-1;}
   }
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.pick>button,#btnPlay,#btnGust,#btnStill){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.pick>button,#btnPlay,#btnGust,#btnStill):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#dff3ea!important;color:#06090f!important}
+</style>
 </head>
 <body>
 <div id="stage">
