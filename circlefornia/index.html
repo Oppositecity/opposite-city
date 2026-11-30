@@ -64,6 +64,12 @@
     #method{left:12px;right:12px;max-width:none}
   }
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.act,#methodw){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.act,#methodw):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#1a1f26!important;color:#dce4e9!important}
+</style>
 </head>
 <body>
 <canvas id="map"></canvas>
