@@ -36,6 +36,11 @@ svg text.nohalo{stroke:none}
 #hbody[hidden]{display:none}
 button:focus-visible{outline:2px solid #d0321e}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(button){border:1px solid currentColor!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+</style>
 </head>
 <body>
 <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agentic entropy pathways poster"></svg>
