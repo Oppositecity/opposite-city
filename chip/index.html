@@ -42,6 +42,13 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .s.on{background:var(--smp);color:#000}
 #sempty{padding:6px 0}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+:is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch)::before,:is(#latch,#arp,#rate,#scale,#rdn,#rup,#odn,#oup,#stop,#crunch)::after{content:none!important}
+</style>
 </head>
 <body>
 <main>
