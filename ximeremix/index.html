@@ -60,6 +60,12 @@
   #sheet a{color:#fff;text-decoration:underline;letter-spacing:.1em}
   #sheet .st{font-size:13px;letter-spacing:.14em;line-height:1.6;min-height:1.6em;margin:8px 0}
 </style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+:is(.w){color:#fff!important;border:1px solid #fff!important;border-radius:0!important;padding:.3em .65em!important;cursor:pointer}
+:is(.w):is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:#fff!important;color:#000!important}
+</style>
 </head>
 <body>
 <div id="app">
