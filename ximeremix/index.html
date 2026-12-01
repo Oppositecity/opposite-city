@@ -93,10 +93,8 @@
   <div id="shin">
     <label for="shhandle">your bluesky account</label>
     <input id="shhandle" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you.bsky.social">
-    <label for="shpw">an app password, not your real one</label>
-    <input id="shpw" type="password" autocomplete="off" placeholder="xxxx-xxxx-xxxx-xxxx">
     <div class="wr" id="shinw"></div>
-    <a href="https://bsky.app/settings/app-passwords" target="_blank" rel="noopener">make an app password</a>
+    <div>your own server asks you to approve. no password comes here.</div>
   </div>
   <div id="shout" hidden>
     <div class="wr" id="shwho"></div>
@@ -109,6 +107,7 @@
 </div>
 <input type="file" id="file" accept="audio/*,video/*" style="display:none">
 
+<script src="/shared/oauth.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1502,60 +1501,31 @@ async function share(){
 
 /* ---------- post: the remix goes up as a reply under the take's own post ------------------ */
 
-/* same session the give page keeps, so a phone signed in there is signed in here */
-const SKEY = "remix.give.session";
-let S = null, keep = false, sheetBusy = false;
-try{
-  const k = JSON.parse(localStorage.getItem(SKEY) || "null");
-  if(k && k.refresh){ S = Object.assign({ access:null }, k); keep = true; }
-}catch(e){}
-function saveS(){
-  try{
-    if(keep && S) localStorage.setItem(SKEY, JSON.stringify({ did:S.did, handle:S.handle, pds:S.pds, host:S.host, refresh:S.refresh }));
-    else localStorage.removeItem(SKEY);
-  }catch(e){}
-}
-function entryway(pds){
-  try{ return /\.bsky\.network$/.test(new URL(pds).hostname) ? "https://bsky.social" : pds; }catch(e){ return pds; }
-}
-async function refreshS(){
-  const r = await fetch(S.host + "/xrpc/com.atproto.server.refreshSession", { method:"POST", headers:{ Authorization:"Bearer " + S.refresh } });
-  if(!r.ok){ S = null; saveS(); sheetShow(); throw new Error("signed out. sign in again"); }
-  const j = await r.json(); S.access = j.accessJwt; S.refresh = j.refreshJwt; saveS();
-}
-async function callS(nsid, body, retried){
-  if(!S.access && !retried) await refreshS();
-  const r = await fetch(S.pds + "/xrpc/" + nsid, { method:"POST",
-    headers:{ "Content-Type":"application/json", Authorization:"Bearer " + S.access }, body:JSON.stringify(body) });
+/* one sign-in for the whole site (atproto OAuth, /shared/oauth.js): a phone
+   signed in on the give page, or any page here, is signed in here too */
+let S = null, sheetBusy = false;
+try{ localStorage.removeItem("remix.give.session"); }catch(e){}   // an old app-password session
+atpOAuth.ready.then(w => { S = w; if(SH.post) sheetShow(); });
+async function oaCall(nsid, init, what){
+  const r = await atpOAuth.oauthSession.fetchHandler("/xrpc/" + nsid, init);
   if(r.ok) return r.json();
   const j = await r.json().catch(() => ({}));
-  if(!retried && (j.error === "ExpiredToken" || r.status === 401)){ await refreshS(); return callS(nsid, body, true); }
-  throw new Error(j.message || j.error || ("posting failed (" + r.status + ")"));
+  if(r.status === 401){ S = null; sheetShow(); }
+  throw new Error(j.message || j.error || (what + " (" + r.status + ")"));
 }
+const callS = (nsid, body) => oaCall(nsid, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) }, "posting failed");
 async function signInS(){
-  const handle = $("#shhandle").value.trim().replace(/^@/, ""), pw = $("#shpw").value.trim();
-  if(!handle || !pw){ sheetSay("the account and an app password, both"); return; }
-  sheetSay("signing in");
+  const handle = $("#shhandle").value.trim().replace(/^@/, "");
+  if(!handle){ sheetSay("your account, please"); return; }
+  sheetSay("your server will ask you to approve");
   try{
-    let did = handle;
-    if(!handle.startsWith("did:")){
-      const r = await fetch("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + encodeURIComponent(handle));
-      if(!r.ok) throw new Error("no account called " + handle);
-      did = (await r.json()).did;
-    }
-    const pds = await pdsFor(did), host = entryway(pds);
-    const r = await fetch(host + "/xrpc/com.atproto.server.createSession", { method:"POST",
-      headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ identifier:handle, password:pw }) });
-    const j = await r.json().catch(() => ({}));
-    if(!r.ok) throw new Error(r.status === 401 ? "that account and app password didn't work" : (j.message || "sign in failed (" + r.status + ")"));
-    S = { did:j.did || did, handle:j.handle || handle, access:j.accessJwt, refresh:j.refreshJwt, pds, host };
-    $("#shpw").value = "";
-    saveS(); sheetShow(); sheetSay("");
+    const who = await atpOAuth.signIn(handle);
+    if(!who) return;
+    S = who; sheetShow(); sheetSay("");
   }catch(e){ sheetSay(e.message || String(e)); }
 }
-function signOutS(){
-  if(S && S.refresh) fetch(S.host + "/xrpc/com.atproto.server.deleteSession", { method:"POST", headers:{ Authorization:"Bearer " + S.refresh } }).catch(() => {});
-  S = null; saveS(); sheetShow();
+async function signOutS(){
+  await atpOAuth.signOut(); S = null; sheetShow();
 }
 /* the take's own post: the oldest post on the take's account that carries its id */
 async function findAnchor(t){
@@ -1581,17 +1551,14 @@ function sheetShow(){
   $("#shin").hidden = !!S; $("#shout").hidden = !S;
   const who = $("#shwho"); who.textContent = "";
   if(S){ who.append(el("div","w","as @" + S.handle)); word(who, "sign out", () => signOutS()); }
-  SH.keep.textContent = "remember this phone: " + (keep ? "yes" : "no");
-  SH.keep.classList.toggle("on", keep);
   SH.post.textContent = sheetBusy ? "posting..." : "post";
 }
 const SH = {};
 function sheetChrome(){
   SH.sign = word($("#shinw"), "sign in", () => signInS());
-  SH.keep = word($("#shinw"), "", () => { keep = !keep; saveS(); sheetShow(); });
   SH.post = word($("#shoutw"), "post", () => postRemix());
   word($("#shclose"), "close", () => closeSheet());
-  $("#shpw").addEventListener("keydown", e => { if(e.key === "Enter") signInS(); });
+  $("#shhandle").addEventListener("keydown", e => { if(e.key === "Enter") signInS(); });
 }
 let sheetMode = "remix";
 function openSheet(){
@@ -1612,15 +1579,7 @@ function openSheet(){
 }
 function closeSheet(){ $("#sheet").classList.remove("open"); }
 const TAKE_RATE = 22050, TAKE_MAX = 10*60;
-async function callBin(nsid, bytes, retried){
-  if(!S.access && !retried) await refreshS();
-  const r = await fetch(S.pds + "/xrpc/" + nsid, { method:"POST",
-    headers:{ "Content-Type":"application/octet-stream", Authorization:"Bearer " + S.access }, body:bytes });
-  if(r.ok) return r.json();
-  const j = await r.json().catch(() => ({}));
-  if(!retried && (j.error === "ExpiredToken" || r.status === 401)){ await refreshS(); return callBin(nsid, bytes, true); }
-  throw new Error(j.message || j.error || ("sending the audio failed (" + r.status + ")"));
-}
+const callBin = (nsid, bytes) => oaCall(nsid, { method:"POST", headers:{ "Content-Type":"application/octet-stream" }, body:bytes }, "sending the audio failed");
 /* the three things the give page writes: the audio as a blob, a city.opposite.take
    record holding it so the server keeps it, and a post linking the take here */
 async function postTake(){
