@@ -12,14 +12,25 @@ import { BrowserOAuthClient } from '@atproto/oauth-client-browser'
 const SLOPFLAG = ['artist', 'clip', 'creature', 'journal', 'kit', 'performance',
   'project', 'render', 'review', 'score', 'sound'].map((c) => 'city.opposite.slopflag.' + c)
 
+// Band-space permissions can only be asked for once the space type's definition
+// (lexicon) is published and found by DNS: _lexicon.opposite.city and
+// _lexicon.band.opposite.city TXT "did=<band did>", plus com.atproto.lexicon.schema
+// records in that account. Until then Bluesky refuses any sign-in that asks for
+// them ("Unable to retrieve space declarations"), so they stay out. Flip this,
+// rebuild, and add the two space lines to oauth/client-metadata.json together.
+export const SPACES_READY = false
+export const SPACE_SCOPE = [
+  'space:city.opposite.band?authority=*&collection=city.opposite.band.note',
+  'space:city.opposite.band?manage=create&manage=update&manage=delete',
+]
 export const SCOPE = [
   'atproto',
   'blob:*/*',
   'repo?' + ['app.bsky.feed.post', 'city.opposite.take', 'city.opposite.idiophone.capture']
     .map((c) => 'collection=' + c).join('&') + '&action=create',
   'repo?' + SLOPFLAG.map((c) => 'collection=' + c).join('&') + '&action=create&action=update',
-  'space:city.opposite.band?authority=*&collection=city.opposite.band.note',
-  'space:city.opposite.band?manage=create&manage=update&manage=delete',
+  'repo?collection=com.atproto.lexicon.schema&action=create&action=update',
+  ...(SPACES_READY ? SPACE_SCOPE : []),
 ].join(' ')
 
 const LOCAL = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
@@ -125,6 +136,7 @@ async function call(nsid, { method = 'GET', params, body, type } = {}) {
 
 const api = {
   SCOPE,
+  SPACES_READY,
   ready,
   signIn,
   signOut,

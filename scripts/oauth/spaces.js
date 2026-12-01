@@ -1,7 +1,7 @@
 // SPACES — Opposite City's console for atproto permissioned spaces.
 // First space: "nobodys-in-the-band", a memberspace whose member list is never published.
 
-import auth from './oauth.js'
+import auth, { SPACES_READY } from './oauth.js'
 import { Client, l } from '@atproto/lex'
 import {
   SpaceClient,
@@ -76,6 +76,7 @@ let space, manager
 async function showSignedIn() {
   show('#out', false); show('#in', true)
   $('#who').textContent = await handleOf(me)
+  if (!SPACES_READY) return showSetup()
 
   const param = new URLSearchParams(location.search).get('space')
   const uri = param || await findOwnBand()
@@ -130,6 +131,54 @@ async function openBand(uri) {
   await drawNotes()
   say('')
 }
+
+// ---- before spaces can open: publish the band's definitions ----------------
+const BAND_DID = 'did:plc:srqsjbfm2sfyhqvzfyl3as2t'
+const LEXICONS = {
+  'city.opposite.band': { lexicon: 1, id: 'city.opposite.band', defs: { main: {
+    type: 'space', key: 'any', description: "A band's private room. Members are never published.",
+    collections: ['city.opposite.band.note'] } } },
+  'city.opposite.band.note': { lexicon: 1, id: 'city.opposite.band.note', defs: { main: {
+    type: 'record', key: 'tid', record: { type: 'object', required: ['text', 'createdAt'], properties: {
+      text: { type: 'string', maxLength: 30000, maxGraphemes: 3000 },
+      createdAt: { type: 'string', format: 'datetime' } } } } } },
+}
+async function txt(name) {
+  try {
+    const r = await fetch('https://dns.google/resolve?type=TXT&name=' + name)
+    return ((await r.json()).Answer || []).map((a) => a.data.replace(/"/g, '')).join(' ')
+  } catch { return '' }
+}
+async function published(nsid) {
+  try {
+    const r = await fetch('https://public.api.bsky.app/xrpc/com.atproto.repo.getRecord?repo=' + BAND_DID +
+      '&collection=com.atproto.lexicon.schema&rkey=' + nsid)
+    return r.ok
+  } catch { return false }
+}
+async function showSetup() {
+  show('#nospace', false); show('#space', false); show('#setup', true)
+  const dns = await Promise.all(['_lexicon.opposite.city', '_lexicon.band.opposite.city'].map(txt))
+  const dnsOk = dns.every((t) => t.includes('did=' + BAND_DID))
+  const recs = await Promise.all(Object.keys(LEXICONS).map(published))
+  const recOk = recs.every(Boolean)
+  $('#dns').textContent = dnsOk ? 'done' : 'not yet'
+  $('#recs').textContent = recOk ? 'done' : 'not yet'
+  show('#publish', !recOk && me === BAND_DID)
+  show('#notband', !recOk && me !== BAND_DID)
+  $('#setupnext').textContent = dnsOk && recOk
+    ? 'both are done. the room opens with the next update to this page.'
+    : ''
+  say('')
+}
+$('#publish').addEventListener('click', async () => {
+  say('publishing…')
+  try {
+    for (const [nsid, doc] of Object.entries(LEXICONS))
+      await auth.putRecord('com.atproto.lexicon.schema', nsid, { $type: 'com.atproto.lexicon.schema', ...doc })
+    await showSetup()
+  } catch (e) { say('could not publish: ' + e.message) }
+})
 
 // ---- members -----------------------------------------------------------
 async function drawMembers() {
