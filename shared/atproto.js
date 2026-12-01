@@ -3,9 +3,8 @@
 
    An account is a handle or an id (did). It lives on its own server, named in
    its identity document. Reading public records needs no sign-in. Writing
-   signs in through /shared/oauth.js (load it first): your own server asks you
-   to approve, and no password ever reaches these pages. The app-password path
-   below is kept only for a page that has not loaded oauth.js. */
+   needs an app password, which is sent only to the account's own server (or to
+   bsky.social for accounts Bluesky hosts) and is never stored by this file. */
 (function(){
 'use strict';
 var APPVIEW='https://public.api.bsky.app', ENTRY='https://bsky.social';
@@ -37,13 +36,6 @@ function entryway(pds){
 /* -> session {did, handle, pds, host, access, refresh} */
 async function signIn(id,appPassword){
   id=String(id||'').trim().replace(/^@/,'');
-  if(window.atpOAuth&&!appPassword){
-    var cur=window.atpOAuth.session;
-    if(cur&&(!id||cur.handle===id||cur.did===id)) return cur;
-    var who0=await window.atpOAuth.signIn(id);
-    if(!who0) throw new Error('sign-in did not finish');
-    return who0;
-  }
   var who=await resolve(id), host=entryway(who.pds), j;
   try{
     j=await json(host+'/xrpc/com.atproto.server.createSession',{method:'POST',
@@ -52,13 +44,11 @@ async function signIn(id,appPassword){
   return {did:j.did,handle:j.handle,pds:who.pds,host:host,access:j.accessJwt,refresh:j.refreshJwt};
 }
 async function createRecord(s,collection,record){
-  if(s&&s.oauth) return window.atpOAuth.createRecord(collection,record);
   return json(s.host+'/xrpc/com.atproto.repo.createRecord',{method:'POST',
     headers:{'content-type':'application/json',authorization:'Bearer '+s.access},
     body:JSON.stringify({repo:s.did,collection:collection,record:record})});
 }
 async function uploadBlob(s,blob,type){
-  if(s&&s.oauth) return window.atpOAuth.uploadBlob(blob,type);
   return (await json(s.host+'/xrpc/com.atproto.repo.uploadBlob',{method:'POST',
     headers:{'content-type':type||blob.type||'application/octet-stream',authorization:'Bearer '+s.access},body:blob})).blob;
 }

@@ -147,6 +147,10 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
     <label for="handle">Bluesky handle</label>
     <input id="handle" placeholder="you.bsky.social" autocomplete="username" autocapitalize="off" spellcheck="false">
   </div>
+  <div class="field">
+    <label for="pw">App password</label>
+    <input id="pw" type="password" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="current-password">
+  </div>
   <p class="note">Publishes every kept capture to your repo as city.opposite.idiophone.capture. Each object is a handful of numbers — enough for anyone to rebuild the instrument without the audio.</p>
   <button class="big" id="pub">PUBLISH</button>
   <div id="pubmsg"></div>
@@ -164,7 +168,6 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;fon
   <div id="filemsg"></div>
 </div>
 
-<script src="/shared/oauth.js"></script>
 <script src="/shared/atproto.js"></script>
 <script>
 /* ---------------- FFT ---------------- */
@@ -1051,13 +1054,13 @@ $('file').onchange=async()=>{
 /* ---------------- atproto ---------------- */
 $('pub').onclick=async()=>{
   const msg=$('pubmsg'); msg.innerHTML='';
-  const id=$('handle').value.trim().replace(/^@/,'');
-  if(!id&&!(window.atpOAuth&&atpOAuth.session)){msg.innerHTML='<div class="err">Your handle, please. Your own server will ask you to approve.</div>';return;}
+  const id=$('handle').value.trim().replace(/^@/,''), pw=$('pw').value.trim();
+  if(!id||!pw){msg.innerHTML='<div class="err">Handle and app password are both needed.</div>';return;}
   const todo=archive.filter(a=>!a.published&&!a.imported);
   if(!todo.length){msg.innerHTML='<div class="err">Nothing new to publish. Everything kept here is already in a repo.</div>';return;}
   $('pub').disabled=true; $('pub').textContent='PUBLISHING…';
   try{
-    const ses=await atp.signIn(id);
+    const ses=await atp.signIn(id,pw);
     let n=0, why='';
     for(const a of todo){
       try{
@@ -1075,10 +1078,9 @@ $('pub').onclick=async()=>{
   }catch(e){
     msg.innerHTML=''; const er=document.createElement('div'); er.className='err'; er.textContent=e.message; msg.appendChild(er);
   }
+  $('pw').value='';
   $('pub').disabled=false; $('pub').textContent='PUBLISH';
 };
-
-if(window.atpOAuth) atpOAuth.ready.then(w=>{ if(w&&!$('handle').value) $('handle').value=w.handle; });
 
 /* a phone fires resize as its bars slide; only a change of width redraws */
 let lastW=window.innerWidth;
