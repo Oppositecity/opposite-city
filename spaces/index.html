@@ -61,6 +61,15 @@ button:is(.on,.active,[aria-pressed="true"]){background:#fff;color:#000}
 <section id="in" hidden>
   <p class="far">signed in as <span id="who"></span></p>
 
+  <section id="setup" hidden>
+    <p>the room isn't open yet. two things first, once:</p>
+    <p>1. two DNS records for opposite.city: <span id="dns">checking</span></p>
+    <p>2. the band's definitions, published from the band's account: <span id="recs">checking</span></p>
+    <button id="publish" type="button" hidden>publish them</button>
+    <p id="notband" hidden>sign in as @oppositecity.bsky.social to publish them.</p>
+    <p id="setupnext"></p>
+  </section>
+
   <section id="nospace" hidden>
     <p>you have no band yet.</p>
     <p class="far">this makes a space called nobodys-in-the-band on your own server. only people you add can read it. the list of who's in it is never published.</p>
