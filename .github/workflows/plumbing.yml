@@ -1,16 +1,14 @@
 name: plumbing check
 # Once a day, walk the band's take path and the site's sign-in against the live
 # network (scripts/plumbing.py). The report goes to the `plumbing` branch,
-# replacing the last one. When something fails it opens (or comments on) an
-# issue titled "plumbing check failed", which notifies the owner; when a later
-# run passes it closes that issue. Never writes to main. Run by hand from the
-# Actions tab any time.
+# replacing the last one. When something fails the run fails, so GitHub sends its
+# failed-run notice; if Issues are on for this repo it also opens (or comments
+# on) an issue titled "plumbing check failed", and closes it once a later run
+# passes. Never writes to main. Run by hand from the Actions tab any time.
 on:
   schedule:
     - cron: '17 15 * * *'   # 07:17 Pacific in winter
   workflow_dispatch:
-  push:
-    branches: [plumbing-check]   # remove after the first run is checked
 permissions:
   contents: write
   issues: write
@@ -49,6 +47,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ steps.walk.outcome }}
         run: |
+          if [ "$(gh api repos/${{ github.repository }} --jq .has_issues)" != "true" ]; then
+            echo "Issues are off for this repo: the failed run itself is the notice"
+            [ "$OUTCOME" = "failure" ] && exit 1 || exit 0
+          fi
           open=$(gh issue list --state open --search 'in:title "plumbing check failed"' --json number --jq '.[0].number')
           run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           if [ "$OUTCOME" = "failure" ]; then
