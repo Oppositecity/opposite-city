@@ -1,0 +1,287 @@
+{
+ "sha": "6c10f16b3fb11fb83c090455be5ca5ae7b946443",
+ "pages": {
+  "band": {
+   "url": "https://opposite.city/band/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.356,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY, the band",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.156,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY, the band",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.145,
+    "hscroll": 0,
+    "title": "OPPOSITE CITY, the band",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "idiophone-next": {
+   "url": "https://opposite.city/idiophone-next/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.28,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.117,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.07,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "idiophone": {
+   "url": "https://opposite.city/idiophone/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.254,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.109,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.064,
+    "hscroll": 0,
+    "title": "IDIOPHONE",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "oauth": {
+   "url": "https://opposite.city/oauth/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.048,
+    "hscroll": 0,
+    "title": "signing in",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.015,
+    "hscroll": 0,
+    "title": "signing in",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.009,
+    "hscroll": 0,
+    "title": "signing in",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "remix": {
+   "url": "https://opposite.city/remix/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.351,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.24,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.195,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "slopflag-next": {
+   "url": "https://opposite.city/slopflag-next/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.187,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.115,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.108,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "slopflag": {
+   "url": "https://opposite.city/slopflag/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.173,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/slopflag/config.json"
+    ]
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.08,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/slopflag/config.json"
+    ]
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.046,
+    "hscroll": 0,
+    "title": "Slop Flag practice space",
+    "errs": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "fails": [
+     "404 https://opposite.city/slopflag/config.json"
+    ]
+   }
+  },
+  "spaces": {
+   "url": "https://opposite.city/spaces/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.109,
+    "hscroll": 0,
+    "title": "spaces",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.046,
+    "hscroll": 0,
+    "title": "spaces",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.029,
+    "hscroll": 0,
+    "title": "spaces",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "ximeremix": {
+   "url": "https://opposite.city/ximeremix/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.403,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.261,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.195,
+    "hscroll": 0,
+    "title": "opposite city",
+    "errs": [],
+    "fails": []
+   }
+  },
+  "yard": {
+   "url": "https://opposite.city/yard/?v=6c10f16",
+   "phone": {
+    "status": 200,
+    "drawn": 0.464,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   },
+   "laptop": {
+    "status": 200,
+    "drawn": 0.216,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   },
+   "wide": {
+    "status": 200,
+    "drawn": 0.192,
+    "hscroll": 0,
+    "title": "the yard",
+    "errs": [],
+    "fails": []
+   }
+  }
+ }
+}
