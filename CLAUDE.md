@@ -331,8 +331,18 @@ Still open
 - [ ] `registry-master.json` still carries older names for pieces now live
   (figure-ground-type is `split/`, slop-flag is `slopflag/`,
   musical-time-clock looks like `polyrhythm/`). The owner says which to drop.
-- [ ] One shared atproto sign-in for `idiophone/`, `ximeremix/`,
-  `remix/give/` and `slopflag/`. Part 5 needs it too.
+- [x] One shared atproto sign-in for `idiophone/`, `ximeremix/`,
+  `remix/give/` and `slopflag/` (2026-12-01, from chat): atproto OAuth through
+  `/shared/oauth.js`, callback `/oauth/`, client `/oauth/client-metadata.json`.
+  Source and build line in `scripts/oauth/`. The scope in `oauth.js` and in the
+  client metadata must match exactly, or every sign-in is refused; a page that
+  writes a new record type adds its collection to both. Band-space scopes stay
+  out (`SPACES_READY = false`) until the `city.opposite.band` lexicon is
+  published and resolvable: asking for them before that made Bluesky refuse
+  every sign-in site-wide ("Unable to retrieve space declarations").
+  After changing `shared/oauth.js`, browsers keep the old copy up to 10 minutes.
+  `poemstream/` still uses an app password (its client id waits on its domain).
+  The daily plumbing check (`scripts/plumbing.py`) watches all of this.
 - [ ] One shared "record what you hear, take it to XIMEREMIX" for `kelp/`,
   `polyrhythm/`, `language-instrument/` and `chip/`. `idiophone/` has it.
 - [ ] Merged remote branches can be deleted.
