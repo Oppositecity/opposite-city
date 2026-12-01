@@ -38,8 +38,9 @@
 <p>Each of those services sees your IP address and what is requested, under its own policy. The page source of each surface is the authoritative list.</p>
 <h2>Sign-in and storage</h2>
 <ul>
-<li>Surfaces that publish to Bluesky ask for an <b>app password</b>, never your main password. Create one at <a href="https://bsky.app/settings/app-passwords">bsky.app/settings/app-passwords</a> and revoke it when you are done. It is sent only to your Bluesky or PDS host.</li>
-<li>slopflag keeps its session in <code>sessionStorage</code> (gone when the tab closes). ximeremix and remix keep a refresh token in <code>localStorage</code> only if you tick "remember"; clear it by signing out or clearing site data.</li>
+<li>Surfaces that publish to Bluesky or another atproto server sign in with <b>atproto OAuth</b>: your own server shows what this site asks to write (takes, posts, and the records each piece makes) and asks you to approve. No password ever reaches this site.</li>
+<li>One sign-in covers every page on opposite.city. The session is kept in this browser's storage for the site (IndexedDB) and is ended by "sign out", which also revokes it at your server. You can also revoke it from your server's account settings.</li>
+<li>poemstream still uses an app password while its home is decided.</li>
 <li>Other surfaces may keep drafts or settings in your browser's storage. That data never leaves your device.</li>
 </ul>
 <h2>Security reports</h2>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>spaces</title>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root { --ink: #fff; --ground: #000; --far: #d8d8d8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  body {
+    font: 17px/1.5 "Courier Prime", "Courier New", monospace;
+    max-width: 34rem; margin: 0 auto; padding: 12vh 1.25rem 30vh;
+  }
+  h1 { font-size: 1.1rem; font-weight: 400; letter-spacing: .3em; margin: 0 0 4rem; }
+  h2 { font-size: 1rem; font-weight: 400; margin: 3.5rem 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .far, .who { color: var(--far); }
+  .who { margin: 0; font-size: .85rem; }
+  input, textarea, button { font: inherit; color: var(--ink); background: transparent; }
+  input, textarea {
+    width: 100%; border: 1px solid var(--ink); padding: .55rem .7rem; border-radius: 0;
+  }
+  ::placeholder { color: #bdbdbd; opacity: 1; }
+  textarea { min-height: 6rem; resize: vertical; }
+  button {
+    border: 1px solid var(--ink); padding: .4rem .9rem; margin-top: .7rem; cursor: pointer;
+  }
+  button:active, button:focus-visible { background: var(--ink); color: var(--ground); outline: none; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  #notes li { margin: 0 0 1.8rem; }
+  #notes p:last-child { white-space: pre-wrap; }
+  #memberlist li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  #memberlist button { margin: .2rem 0; padding: .1rem .6rem; font-size: .85rem; }
+  #uri { word-break: break-all; font-size: .8rem; }
+  a { color: var(--ink); }
+  #status { position: fixed; left: 0; right: 0; bottom: 0; padding: 1rem 1.25rem; min-height: 1rem; background: var(--ground); }
+  [hidden] { display: none !important; }
+</style>
+<style id="controls-box">
+/* Controls (owner, 2026-11-30): a thin box means "you press this";
+   filled means it is on. Words you tap inside a reading stay unboxed. */
+button{color:#fff;border:1px solid #fff;border-radius:0;cursor:pointer}
+button:is(.on,.active,[aria-pressed="true"]){background:#fff;color:#000}
+</style>
+</head>
+<body>
+<h1>NOBODY'S IN THE BAND</h1>
+
+<section id="out" hidden>
+  <p>a private room on atproto. sign in with your handle to open it, or to be let in.</p>
+  <form id="signin">
+    <input id="handle" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" aria-label="your handle">
+    <button>sign in</button>
+  </form>
+</section>
+
+<section id="in" hidden>
+  <p class="far">signed in as <span id="who"></span></p>
+
+  <section id="setup" hidden>
+    <p>the room isn't open yet. two things first, once:</p>
+    <p>1. two DNS records for opposite.city: <span id="dns">checking</span></p>
+    <p>2. the band's definitions, published from the band's account: <span id="recs">checking</span></p>
+    <button id="publish" type="button" hidden>publish them</button>
+    <p id="notband" hidden>sign in as @oppositecity.bsky.social to publish them.</p>
+    <p id="setupnext"></p>
+  </section>
+
+  <section id="nospace" hidden>
+    <p>you have no band yet.</p>
+    <p class="far">this makes a space called nobodys-in-the-band on your own server. only people you add can read it. the list of who's in it is never published.</p>
+    <button id="create" type="button">make the space</button>
+  </section>
+
+  <section id="space" hidden>
+    <form id="say">
+      <textarea id="text" aria-label="say something to the band"></textarea>
+      <button>say it</button>
+    </form>
+
+    <h2>said</h2>
+    <ul id="notes"></ul>
+
+    <section id="members" hidden>
+      <h2>in the band: <span id="count"></span></h2>
+      <ul id="memberlist"></ul>
+      <form id="add">
+        <input id="addhandle" autocapitalize="none" spellcheck="false" placeholder="their.handle" aria-label="add someone by handle">
+        <button>let them in</button>
+      </form>
+      <p class="far" style="margin-top:1.5rem">send this to whoever you let in: <a id="invite" href="#">the door</a></p>
+    </section>
+
+    <h2 class="far">address</h2>
+    <p id="uri" class="far"></p>
+  </section>
+
+  <button id="signout" type="button">sign out</button>
+</section>
+
+<p id="status" aria-live="polite">opening…</p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

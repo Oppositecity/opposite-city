@@ -1,0 +1,21 @@
+{
+  "client_id": "https://opposite.city/oauth/client-metadata.json",
+  "client_name": "Opposite City",
+  "client_uri": "https://opposite.city/",
+  "logo_uri": "https://opposite.city/og.png",
+  "policy_uri": "https://opposite.city/privacy.html",
+  "redirect_uris": [
+    "https://opposite.city/oauth/"
+  ],
+  "scope": "atproto blob:*/* repo?collection=app.bsky.feed.post&collection=city.opposite.take&collection=city.opposite.idiophone.capture&action=create repo?collection=city.opposite.slopflag.artist&collection=city.opposite.slopflag.clip&collection=city.opposite.slopflag.creature&collection=city.opposite.slopflag.journal&collection=city.opposite.slopflag.kit&collection=city.opposite.slopflag.performance&collection=city.opposite.slopflag.project&collection=city.opposite.slopflag.render&collection=city.opposite.slopflag.review&collection=city.opposite.slopflag.score&collection=city.opposite.slopflag.sound&action=create&action=update repo?collection=com.atproto.lexicon.schema&action=create&action=update",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}

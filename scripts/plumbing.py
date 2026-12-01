@@ -9,6 +9,7 @@ Walks the real paths end to end, against the live network, without any secret:
   remix     the live XIMEREMIX page opens the newest take and decodes all of it
   signin    the site's OAuth client metadata is served and matches what the pages ask for
   spaces    the band's server answers the spaces calls (so "make the space" can work)
+  lexicon   the band space's definition is published and found by DNS (needed before rooms open)
   sdk       whether the spaces / OAuth libraries moved past the versions the bundles use
 
 Writes report.md and exit code 1 if anything FAILED. SKIP means not deployed yet
@@ -158,6 +159,21 @@ def spaces(pds):
     else:
         note("FAIL", "spaces", f"unexpected answer {code}: {txt[:120]}")
 
+@check("lexicon")
+def lexicon(pds):
+    want = "did=" + BAND_DID
+    dns = {}
+    for name in ["_lexicon.opposite.city", "_lexicon.band.opposite.city"]:
+        a = get(f"https://dns.google/resolve?type=TXT&name={name}").get("Answer", [])
+        dns[name] = any(want in x.get("data", "") for x in a)
+    recs = {n: status_of(f"{pds}/xrpc/com.atproto.repo.getRecord?repo={BAND_DID}&collection=com.atproto.lexicon.schema&rkey={n}")[0] == 200
+            for n in ["city.opposite.band", "city.opposite.band.note"]}
+    if all(dns.values()) and all(recs.values()):
+        note("ok", "lexicon", "the band space's definitions are published and found: rooms can be switched on (SPACES_READY)")
+    else:
+        miss = [k for k, v in {**dns, **recs}.items() if not v]
+        note("SKIP", "lexicon", "rooms wait on: " + ", ".join(miss))
+
 @check("sdk")
 def sdk():
     moved = []
@@ -172,7 +188,7 @@ take = takes(pds) if pds else None
 door()
 remix(take)
 signin()
-if pds: spaces(pds)
+if pds: spaces(pds); lexicon(pds)
 sdk()
 
 failed = [r for r in rows if r[0] == "FAIL"]
