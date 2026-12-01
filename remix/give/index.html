@@ -52,8 +52,10 @@
 <section id="in">
   <label for="handle">account</label>
   <input type="text" id="handle" autocomplete="username" autocapitalize="off" spellcheck="false" value="oppositecity.bsky.social">
-  <div class="wr"><button class="w" id="signin">sign in</button></div>
-  <div style="margin-top:8px">your own server asks you to approve. no password comes here.</div>
+  <label for="pw">app password</label>
+  <input type="password" id="pw" autocomplete="current-password">
+  <div class="wr"><button class="w" id="signin">sign in</button><button class="w" id="remember"></button></div>
+  <div style="margin-top:8px">an app password, not the account password. <a href="https://bsky.app/settings/app-passwords" target="_blank" rel="noopener">make one</a></div>
 </section>
 <section id="who" hidden>
   <div>posting as <span id="whoname"></span></div>
@@ -86,7 +88,6 @@
 <div id="status"></div>
 <input type="file" id="file" accept="audio/*,video/*" hidden>
 
-<script src="/shared/oauth.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -113,15 +114,16 @@
      3. a post whose words link to the take on the remix page, so it shows
         up in the feed and in the remix page's list of takes
 
-   Sign-in is atproto OAuth through /shared/oauth.js: the account's own
-   server asks its owner to approve, and no password ever reaches this page.
-   The session is kept in this browser for the whole site until "sign out".
+   Sign-in uses an app password. The page keeps the session in memory; it
+   only stores anything if "remember this phone" is on, and then it stores
+   the session token, never the password. Every page on this site shares
+   one browser storage, so remembering is a convenience with that cost.
  ==================================================================== */
 
 const $ = s => document.querySelector(s);
 const RATE = 22050;
 const KEY = "remix.give.session";
-let S = null;
+let S = null, remember = false;
 let ac = null, take = null;
 
 function say(s){ $("#status").textContent = s || ""; }
@@ -239,26 +241,54 @@ async function pdsFor(did){
 function entryway(pds){
   try{ return /\.bsky\.network$/.test(new URL(pds).hostname) ? "https://bsky.social" : pds; }catch(e){ return pds; }
 }
-function save(){}
-async function signIn(){
-  const handle = $("#handle").value.trim().replace(/^@/, "");
-  if(!handle){ say("the account, please"); return; }
-  say("your server will ask you to approve");
+function save(){
   try{
-    const who = await atpOAuth.signIn(handle);
-    if(!who) return;
-    S = who; show(); say("");
+    if(remember && S) localStorage.setItem(KEY, JSON.stringify({ did:S.did, handle:S.handle, pds:S.pds, host:S.host, refresh:S.refresh }));
+    else localStorage.removeItem(KEY);
+  }catch(e){}
+}
+async function signIn(){
+  const handle = $("#handle").value.trim().replace(/^@/, ""), pw = $("#pw").value.trim();
+  if(!handle || !pw){ say("the account and an app password, both"); return; }
+  say("signing in");
+  try{
+    const did = handle.startsWith("did:") ? handle : await resolveHandle(handle);
+    const pds = await pdsFor(did), host = entryway(pds);
+    const r = await fetch(host + "/xrpc/com.atproto.server.createSession", {
+      method:"POST", headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ identifier:handle, password:pw })
+    });
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(r.status === 401 ? "that account and app password didn't work" : (j.message || "sign in failed (" + r.status + ")"));
+    S = { did:j.did || did, handle:j.handle || handle, access:j.accessJwt, refresh:j.refreshJwt, pds, host };
+    $("#pw").value = "";
+    save(); show(); say("");
   }catch(e){ say(e.message || String(e)); }
 }
-async function call(nsid, init){
-  const r = await atpOAuth.oauthSession.fetchHandler("/xrpc/" + nsid, init);
+async function refreshSession(){
+  const r = await fetch(S.host + "/xrpc/com.atproto.server.refreshSession", {
+    method:"POST", headers:{ Authorization:"Bearer " + S.refresh }
+  });
+  if(!r.ok){ S = null; save(); show(); throw new Error("signed out. sign in again"); }
+  const j = await r.json();
+  S.access = j.accessJwt; S.refresh = j.refreshJwt;
+  save();
+}
+async function call(nsid, init, retried){
+  if(!S.access && !retried){ await refreshSession(); }
+  const r = await fetch(S.pds + "/xrpc/" + nsid, Object.assign({}, init, {
+    headers:Object.assign({}, init.headers || {}, { Authorization:"Bearer " + S.access })
+  }));
   if(r.ok) return r.json();
   const j = await r.json().catch(() => ({}));
-  if(r.status === 401){ S = null; show(); }
+  if(!retried && (j.error === "ExpiredToken" || r.status === 401)){ await refreshSession(); return call(nsid, init, true); }
   throw new Error(j.message || j.error || (nsid + " failed (" + r.status + ")"));
 }
-async function signOut(){
-  await atpOAuth.signOut(); S = null; show();
+function signOut(){
+  if(S && S.refresh){
+    fetch(S.host + "/xrpc/com.atproto.server.deleteSession", { method:"POST", headers:{ Authorization:"Bearer " + S.refresh } }).catch(() => {});
+  }
+  S = null; save(); show();
 }
 
 /* ---------- getting the sound ---------------------------------------------- */
@@ -421,9 +451,12 @@ async function post(){
 function show(){
   $("#in").hidden = !!S; $("#who").hidden = !S;
   if(S) $("#whoname").textContent = "@" + S.handle;
+  $("#remember").textContent = "remember this phone: " + (remember ? "yes" : "no");
+  $("#remember").classList.toggle("on", remember);
 }
 $("#signin").onclick = signIn;
-$("#handle").addEventListener("keydown", e => { if(e.key === "Enter") signIn(); });
+$("#pw").addEventListener("keydown", e => { if(e.key === "Enter") signIn(); });
+$("#remember").onclick = () => { remember = !remember; save(); show(); };
 $("#signout").onclick = signOut;
 $("#rec").onclick = () => rec ? stopRec() : startRec();
 $("#pick").onclick = () => { ctx(); $("#file").click(); };
@@ -437,8 +470,15 @@ $("#post").onclick = post;
 $("#again").onclick = () => { $("#done").hidden = true; $("#env").hidden = true; say(""); };
 
 (async () => {
-  try{ localStorage.removeItem(KEY); }catch(e){}   // an old app-password session, if one was remembered
-  S = await atpOAuth.ready;
+  try{
+    const kept = JSON.parse(localStorage.getItem(KEY) || "null");
+    if(kept && kept.refresh){
+      remember = true;
+      S = Object.assign({ access:null }, kept);
+      show();
+      await refreshSession();
+    }
+  }catch(e){ S = null; }
   show();
 })();
 </script>

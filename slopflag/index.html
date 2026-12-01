@@ -58,7 +58,6 @@
 <body>
 <main id="app"><h1>Slop Flag practice space</h1><p>Plugging in.</p></main>
 
-<script src="/shared/oauth.js"></script>
 <script type="module">
 // ------------------------------------------------------------------ config
 // After deploying, set studio to the at:// address printed by `python band.py studio`.
@@ -140,15 +139,11 @@ async function backlinks(target, coll, path, limit = 100) {
 const countLinks = (target, coll, path) => linkRows(target, coll, path, 500).then((x) => x.total).catch(() => 0);
 const blobUrl = async (did, blob) => `${await pdsOf(did)}/xrpc/com.atproto.sync.getBlob?did=${enc(did)}&cid=${enc(blob.ref?.$link || blob.cid || '')}`;
 
-// session. On the network: atproto OAuth shared by the whole site (/shared/oauth.js),
-// so no password comes here. In a local town: tokens from the local server, kept for this tab.
+// session: tokens (never the password) kept for this tab only
 let S = null;
-if (LOCAL) { try { S = JSON.parse(sessionStorage.getItem('sf_session') || 'null'); } catch {} }
-else { try { sessionStorage.removeItem('sf_session'); } catch {} S = await window.atpOAuth.ready; }
-const keep = () => { if (!LOCAL) return; try { S ? sessionStorage.setItem('sf_session', JSON.stringify(S)) : sessionStorage.removeItem('sf_session'); } catch {} };
-async function signOut() { if (S?.oauth) await window.atpOAuth.signOut(); S = null; keep(); }
+try { S = JSON.parse(sessionStorage.getItem('sf_session') || 'null'); } catch {}
+const keep = () => { try { S ? sessionStorage.setItem('sf_session', JSON.stringify(S)) : sessionStorage.removeItem('sf_session'); } catch {} };
 async function signIn(handle, password) {
-  if (!LOCAL) { S = await window.atpOAuth.signIn(handle); if (!S) throw new Error('Sign-in did not finish.'); return; }
   const did = await resolveHandle(handle);
   const pds = await pdsOf(did).catch(() => CFG.pds);
   const r = await fetch(`${pds}/xrpc/com.atproto.server.createSession`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -157,13 +152,6 @@ async function signIn(handle, password) {
   S = { ...(await r.json()), pds }; keep();
 }
 async function authed(method, path, body, headers = {}) {
-  if (S?.oauth) {
-    const r = await window.atpOAuth.oauthSession.fetchHandler(`/xrpc/${path}`, { method, headers, body });
-    if (r.ok) return r.json();
-    const t = await r.text();
-    if (r.status === 401) { S = null; }
-    throw new Error(`${path}: ${t.slice(0, 200)}`);
-  }
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await fetch(`${S.pds}/xrpc/${path}`, { method, headers: { Authorization: `Bearer ${S.accessJwt}`, ...headers }, body });
     if (r.ok) return r.json();
@@ -403,7 +391,7 @@ function nav() {
   const me = S ? `<a href="#/a/${enc(S.did)}">${esc(S.handle)}</a><button class="act" id="out">sign out</button>` : `<a href="#/signin">sign in</a>`;
   return `<nav><a href="#/">rooms</a><a href="#/sounds">sound room</a><a href="#/kits">kits</a><a href="#/scores">charts</a><a href="#/join">sit in</a>${me}</nav>`;
 }
-function bindNav() { $('#out')?.addEventListener('click', async () => { await signOut(); route(); }); }
+function bindNav() { $('#out')?.addEventListener('click', () => { S = null; keep(); route(); }); }
 function needsStudio() { if (UNSET) { app.innerHTML = `${nav()}<h1>Not set up yet</h1><p>Put the studio address in the page config, or add ?studio=at://… to the address.</p>`; bindNav(); return true; } return false; }
 function transportButton(btn, startFn) {
   engine.onPlaying = (on) => { btn.textContent = on ? 'stop' : 'play'; };
@@ -902,8 +890,9 @@ async function viewScores() {
 function viewSignIn() {
   reset();
   app.innerHTML = `${nav()}<h1>Sign in</h1>
-    <p>${LOCAL ? 'This is a local town. Any name ending in .local works, and no password is needed.' : 'Use your handle. Your own server asks you to approve; no password comes here. You stay signed in across opposite.city until you sign out.'}</p>
+    <p>${LOCAL ? 'This is a local town. Any name ending in .local works, and no password is needed.' : 'Use your handle and an app password from your account settings. The password goes only to your own server and is never stored; the sign-in lasts until you close this tab.'}</p>
     <label for="sh">Handle</label><input id="sh" autocomplete="username" placeholder="${LOCAL ? 'you.local' : 'you.bsky.social'}">
+    ${LOCAL ? '' : '<label for="sp">App password</label><input id="sp" type="password" autocomplete="current-password">'}
     <p class="row"><button class="act" id="sgo">sign in</button></p><div id="smsg"></div>`;
   bindNav();
   $('#sh').focus();

@@ -8,7 +8,6 @@
 <title>Slop Flag practice space</title>
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' https:">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<script src="/shared/oauth.js"></script>
 <script src="/shared/atproto.js"></script>
 <style>
 /* VOICE: a rehearsal room that never closes, heard at night through an open door
@@ -97,8 +96,9 @@ form: a a b a ~ rest</textarea>
         <button type="button" id="rand">random line</button>
       </div>
       <div id="signin" hidden>
-        <p class="small">Posting writes the creature into your own atproto account (Delvetown, Bluesky or any other) as a record you keep. Your own server asks you to approve; no password comes here.</p>
+        <p class="small">Posting writes the creature into your own atproto account (Delvetown, Bluesky or any other) as a record you keep. Use an app password: it goes only to your account's own server and is not saved.</p>
         <label for="hd" class="small">handle</label><input id="hd" autocomplete="username" placeholder="you.delve.town">
+        <label for="pw" class="small">app password</label><input id="pw" type="password" autocomplete="current-password">
         <button class="main" type="button" id="sbtn">sign in and post</button>
       </div>
       <p id="me" class="small"></p>
@@ -545,9 +545,9 @@ if(/[?&]debug\b/.test(location.search))window.__pond={creatures:()=>creatures,of
 $('#rel').addEventListener('submit',e=>{e.preventDefault();post($('#spec').value)});
 $('#try').addEventListener('click',()=>tryHere($('#spec').value));
 $('#sbtn').addEventListener('click',async()=>{
-  const h=$('#hd').value.trim();if(!h){$('#notes').textContent='your handle, please';return}
+  const h=$('#hd').value.trim(),p=$('#pw').value;if(!h||!p){$('#notes').textContent='a handle and an app password, please';return}
   $('#notes').textContent='signing in…';
-  try{S=await atp.signIn(h);$('#signin').hidden=true;$('#me').textContent=`posting as @${S.handle}`;if(pending){const t=pending;pending=null;post(t)}}
+  try{S=await atp.signIn(h,p);$('#pw').value='';$('#signin').hidden=true;$('#me').textContent=`posting as @${S.handle}`;if(pending){const t=pending;pending=null;post(t)}}
   catch(e){$('#notes').textContent=e.message}
 });
 $('#rand').addEventListener('click',()=>{const fs=Object.keys(FAMS),r=Math.random,f=fs[Math.floor(r()*fs.length)];
