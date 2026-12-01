@@ -1,0 +1,63 @@
+name: plumbing check
+# Once a day, walk the band's take path and the site's sign-in against the live
+# network (scripts/plumbing.py). The report goes to the `plumbing` branch,
+# replacing the last one. When something fails it opens (or comments on) an
+# issue titled "plumbing check failed", which notifies the owner; when a later
+# run passes it closes that issue. Never writes to main. Run by hand from the
+# Actions tab any time.
+on:
+  schedule:
+    - cron: '17 15 * * *'   # 07:17 Pacific in winter
+  workflow_dispatch:
+  push:
+    branches: [plumbing-check]   # remove after the first run is checked
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: plumbing
+  cancel-in-progress: false
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: browser
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: walk the pipes
+        id: walk
+        continue-on-error: true
+        run: python scripts/plumbing.py
+      - name: keep the report
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp report.md /tmp/out/
+          cd /tmp/out && git init -q && git checkout -q -b plumbing
+          git -c user.name=plumbing -c user.email=actions@github.com add report.md
+          git -c user.name=plumbing -c user.email=actions@github.com commit -q -m "plumbing check $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" plumbing
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: tell the owner
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.walk.outcome }}
+        run: |
+          open=$(gh issue list --state open --search 'in:title "plumbing check failed"' --json number --jq '.[0].number')
+          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ "$OUTCOME" = "failure" ]; then
+            body="$(cat report.md)
+
+          [the run]($run)"
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
+            else gh issue create --title "plumbing check failed" --body "$body"; fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Passing again: [the run]($run)"
+          fi
